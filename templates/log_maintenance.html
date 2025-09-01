@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Log Maintenance - Blockchain Asset Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tools me-2"></i>
+                    Log Maintenance Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('log_maintenance') }}">
+                    <input type="hidden" name="asset_id" value="{{ asset_id }}">
+                    
+                    <div class="mb-3">
+                        <label for="asset_id_display" class="form-label">
+                            <i class="fas fa-tag me-1"></i>
+                            Asset ID
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="asset_id_display" 
+                               value="{{ asset_id }}" 
+                               readonly>
+                        <div class="form-text">Asset being maintained</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-clipboard-list me-1"></i>
+                            Maintenance Description *
+                        </label>
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  name="description" 
+                                  rows="4" 
+                                  required 
+                                  placeholder="Describe the maintenance work performed..."></textarea>
+                        <div class="form-text">Detailed description of the maintenance activity</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="performed_by" class="form-label">
+                                    <i class="fas fa-user me-1"></i>
+                                    Performed By *
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="performed_by" 
+                                       name="performed_by" 
+                                       required 
+                                       placeholder="e.g., John Smith, IT Technician">
+                                <div class="form-text">Name of person who performed the maintenance</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="cost" class="form-label">
+                                    <i class="fas fa-rupee-sign me-1"></i>
+                                    Cost in Rupees (₹)
+                                </label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="cost" 
+                                       name="cost" 
+                                       min="0" 
+                                       step="0.01" 
+                                       placeholder="0.00">
+                                <div class="form-text">Cost of maintenance in Rupees (optional)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="parts_replaced" class="form-label">
+                                    <i class="fas fa-cogs me-1"></i>
+                                    Parts Replaced
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="parts_replaced" 
+                                       name="parts_replaced" 
+                                       placeholder="e.g., RAM module, Hard drive, Battery">
+                                <div class="form-text">List any parts that were replaced (optional)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="next_maintenance_due" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    Next Maintenance Due
+                                </label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="next_maintenance_due" 
+                                       name="next_maintenance_due">
+                                <div class="form-text">When is the next maintenance scheduled? (optional)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> This maintenance record will be permanently stored on the blockchain and cannot be modified once submitted.
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('scan_asset', asset_id=asset_id) }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Asset
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>
+                            Log Maintenance
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Maintenance Examples -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Example Maintenance Activities
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h6 class="text-success">Hardware Maintenance</h6>
+                            <small class="text-muted">
+                                <strong>Description:</strong> Replaced faulty RAM module<br>
+                                <strong>Performed By:</strong> IT Technician<br>
+                                <strong>Cost:</strong> $45.00
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h6 class="text-success">Software Update</h6>
+                            <small class="text-muted">
+                                <strong>Description:</strong> Updated operating system to latest version<br>
+                                <strong>Performed By:</strong> System Admin<br>
+                                <strong>Cost:</strong> $0.00
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h6 class="text-success">Preventive Maintenance</h6>
+                            <small class="text-muted">
+                                <strong>Description:</strong> Cleaned dust from internal components<br>
+                                <strong>Performed By:</strong> Maintenance Staff<br>
+                                <strong>Cost:</strong> $15.00
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const description = document.getElementById('description').value.trim();
+    const performedBy = document.getElementById('performed_by').value.trim();
+    
+    if (!description || !performedBy) {
+        e.preventDefault();
+        alert('Please fill in all required fields.');
+        return;
+    }
+    
+    // Show loading state
+    const submitBtn = document.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Logging to Blockchain...';
+    submitBtn.disabled = true;
+});
+
+// Auto-fill common maintenance descriptions
+const commonMaintenance = [
+    'Software update and system optimization',
+    'Hardware cleaning and dust removal',
+    'Virus scan and security update',
+    'Hardware replacement (specify component)',
+    'System backup and data recovery',
+    'Performance optimization and tuning',
+    'Network connectivity troubleshooting',
+    'Battery replacement',
+    'Screen replacement',
+    'Keyboard replacement'
+];
+
+// Add quick fill buttons
+document.addEventListener('DOMContentLoaded', function() {
+    const descriptionField = document.getElementById('description');
+    const container = document.createElement('div');
+    container.className = 'mt-2';
+    container.innerHTML = '<small class="text-muted">Quick fill options:</small><br>';
+    
+    commonMaintenance.forEach(desc => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-outline-secondary me-1 mb-1';
+        btn.textContent = desc.substring(0, 30) + '...';
+        btn.title = desc;
+        btn.onclick = function() {
+            descriptionField.value = desc;
+        };
+        container.appendChild(btn);
+    });
+    
+    descriptionField.parentNode.appendChild(container);
+});
+</script>
+{% endblock %}

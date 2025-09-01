@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - IT Asset Ledger{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                IT Asset Ledger Dashboard
+            </h1>
+            <div>
+                <a href="{{ url_for('add_asset') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>
+                    Add New Asset
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if error %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Blockchain Connection Error:</strong> Unable to connect to the blockchain. Please make sure Ganache is running on port 7545.
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Assets</h6>
+                        <h3 class="mb-0">{{ assets|length }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-cubes fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Active Assets</h6>
+                        <h3 class="mb-0">{{ assets|selectattr('isActive', 'equalto', true)|list|length }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">IT Department</h6>
+                        <h3 class="mb-0">1</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-building fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Registered Assets ({{ assets|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if assets %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Asset ID</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Department</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asset in assets %}
+                            <tr data-department="{{ asset.department }}" data-asset-type="{{ asset.assetType }}">
+                                <td>
+                                    <code class="text-primary">{{ asset.assetId }}</code>
+                                </td>
+                                <td>
+                                    <strong>{{ asset.name }}</strong>
+                                    {% if asset.description %}
+                                    <br>
+                                    <small class="text-muted">{{ asset.description[:50] }}{% if asset.description|length > 50 %}...{% endif %}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ asset.assetType }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ asset.department }}</span>
+                                </td>
+                                <td>{{ asset.location }}</td>
+                                <td>
+                                    {% if asset.isActive %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>
+                                        Active
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-times me-1"></i>
+                                        Inactive
+                                    </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('scan_asset', asset_id=asset.assetId) }}" 
+                                           class="btn btn-sm btn-outline-primary" 
+                                           title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('conduct_audit', asset_id=asset.assetId) }}" 
+                                           class="btn btn-sm btn-outline-warning" 
+                                           title="Conduct Audit">
+                                            <i class="fas fa-clipboard-check"></i>
+                                        </a>
+                                        <a href="{{ url_for('log_maintenance', asset_id=asset.assetId) }}" 
+                                           class="btn btn-sm btn-outline-success" 
+                                           title="Log Maintenance">
+                                            <i class="fas fa-tools"></i>
+                                        </a>
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-info" 
+                                                onclick="showQRCode('{{ asset.assetId }}', '{{ asset.name }}')"
+                                                title="Show QR Code">
+                                            <i class="fas fa-qrcode"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Assets Found</h5>
+                    <p class="text-muted">Start by adding your first asset to the ledger.</p>
+                    <a href="{{ url_for('add_asset') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>
+                        Add First Asset
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal fade" id="qrModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-qrcode me-2"></i>
+                    QR Code
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="qrCodeContainer">
+                    <!-- QR code will be loaded here -->
+                </div>
+                <p class="mt-3 mb-0">
+                    <small class="text-muted">Scan this QR code to view asset details</small>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="downloadQRCode()">
+                    <i class="fas fa-download me-2"></i>
+                    Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentQRCode = null;
+
+function showQRCode(assetId, assetName) {
+    const modal = new bootstrap.Modal(document.getElementById('qrModal'));
+    const container = document.getElementById('qrCodeContainer');
+    
+    // Create QR code image
+    const img = document.createElement('img');
+    img.src = `/qr_codes/${assetId}_${assetName.replace(/ /g, '_')}.png`;
+    img.alt = `QR Code for ${assetName}`;
+    img.className = 'img-fluid qr-code';
+    img.onerror = function() {
+        container.innerHTML = `
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                QR code not found for this asset.
+            </div>
+        `;
+    };
+    
+    container.innerHTML = '';
+    container.appendChild(img);
+    currentQRCode = img.src;
+    
+    modal.show();
+}
+
+function downloadQRCode() {
+    if (currentQRCode) {
+        const link = document.createElement('a');
+        link.href = currentQRCode;
+        link.download = currentQRCode.split('/').pop();
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+}
+
+
+
+
+
+// Auto-refresh dashboard every 30 seconds
+setInterval(function() {
+    // Only refresh if no modal is open and page is visible
+    if (!document.querySelector('.modal.show') && !document.hidden) {
+        window.location.reload();
+    }
+}, 30000);
+</script>
+{% endblock %}

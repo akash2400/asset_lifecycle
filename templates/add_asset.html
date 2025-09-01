@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Add Asset - IT Asset Ledger{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-plus me-2"></i>
+                    Add New Asset to Ledger
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_asset') }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="asset_id" class="form-label">
+                                    <i class="fas fa-tag me-1"></i>
+                                    Asset ID *
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="asset_id" 
+                                       name="asset_id" 
+                                       required 
+                                       placeholder="e.g., PC-001, LAPTOP-2024-001">
+                                <div class="form-text">Unique identifier for the asset</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">
+                                    <i class="fas fa-desktop me-1"></i>
+                                    Asset Name *
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="name" 
+                                       name="name" 
+                                       required 
+                                       placeholder="e.g., Dell Latitude 5520">
+                                <div class="form-text">Descriptive name of the asset</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Description
+                        </label>
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  name="description" 
+                                  rows="3" 
+                                  placeholder="Detailed description of the asset, specifications, etc."></textarea>
+                        <div class="form-text">Optional detailed description</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="location" class="form-label">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    Location *
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="location" 
+                                       name="location" 
+                                       required 
+                                       placeholder="e.g., Building A, Floor 2, Room 201">
+                                <div class="form-text">Current location of the asset</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="department" class="form-label">
+                                    <i class="fas fa-building me-1"></i>
+                                    Department *
+                                </label>
+                                <select class="form-select" id="department" name="department" required>
+                                    <option value="">Select Department</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept }}">{{ dept }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Department responsible for the asset</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="asset_type" class="form-label">
+                                    <i class="fas fa-cube me-1"></i>
+                                    Asset Type *
+                                </label>
+                                <select class="form-select" id="asset_type" name="asset_type" required>
+                                    <option value="">Select Asset Type</option>
+                                    <option value="0">PERMANENT</option>
+                                    <option value="1">CONSUMABLE</option>
+                                    <option value="2">EQUIPMENT</option>
+                                    <option value="3">SOFTWARE</option>
+                                    <option value="4">FURNITURE</option>
+                                </select>
+                                <div class="form-text">Type of asset for categorization</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="audit_periodicity" class="form-label">
+                                    <i class="fas fa-calendar-check me-1"></i>
+                                    Audit Frequency (Days) *
+                                </label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="audit_periodicity" 
+                                       name="audit_periodicity" 
+                                       required 
+                                       min="1" 
+                                       max="365"
+                                       value="30"
+                                       placeholder="30">
+                                <div class="form-text">How often this asset should be audited</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="unit_cost_rupees" class="form-label">
+                                    <i class="fas fa-rupee-sign me-1"></i>
+                                    Cost in Rupees (₹)
+                                </label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="unit_cost_rupees" 
+                                       name="unit_cost_rupees" 
+                                       min="0" 
+                                       step="0.01"
+                                       placeholder="0.00">
+                                <div class="form-text">Cost of the asset in Indian Rupees</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Empty space to maintain layout -->
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="supplier" class="form-label">
+                                    <i class="fas fa-truck me-1"></i>
+                                    Supplier
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="supplier" 
+                                       name="supplier" 
+                                       placeholder="e.g., Dell Inc., Office Depot">
+                                <div class="form-text">Vendor or supplier information</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="warranty_expiry" class="form-label">
+                                    <i class="fas fa-shield-alt me-1"></i>
+                                    Warranty Expiry
+                                </label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="warranty_expiry" 
+                                       name="warranty_expiry">
+                                <div class="form-text">Warranty expiration date (if applicable)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> The purchase date will be automatically set to the current date when the asset is registered on the blockchain.
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>
+                            Add Asset to Ledger
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Asset Examples -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Example Assets
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h6 class="text-primary">Desktop Computer</h6>
+                            <small class="text-muted">
+                                <strong>ID:</strong> PC-001<br>
+                                <strong>Name:</strong> Dell OptiPlex 7090<br>
+                                <strong>Type:</strong> EQUIPMENT<br>
+                                <strong>Department:</strong> IT<br>
+                                <strong>Audit:</strong> Every 30 days
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h6 class="text-primary">Office Supplies</h6>
+                            <small class="text-muted">
+                                <strong>ID:</strong> SUPPLY-001<br>
+                                <strong>Name:</strong> A4 Printer Paper<br>
+                                <strong>Type:</strong> CONSUMABLE<br>
+                                <strong>Department:</strong> Admin<br>
+                                <strong>Audit:</strong> Every 7 days
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h6 class="text-primary">Software License</h6>
+                            <small class="text-muted">
+                                <strong>ID:</strong> SW-001<br>
+                                <strong>Name:</strong> Microsoft Office 365<br>
+                                <strong>Type:</strong> SOFTWARE<br>
+                                <strong>Department:</strong> IT<br>
+                                <strong>Audit:</strong> Every 90 days
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-generate asset ID based on name
+document.getElementById('name').addEventListener('input', function() {
+    const name = this.value.trim();
+    const assetIdField = document.getElementById('asset_id');
+    
+    if (name && !assetIdField.value) {
+        // Generate a simple ID based on the name
+        const timestamp = Date.now().toString().slice(-4);
+        const simpleId = name.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8);
+        assetIdField.value = `${simpleId}-${timestamp}`;
+    }
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const assetId = document.getElementById('asset_id').value.trim();
+    const name = document.getElementById('name').value.trim();
+    const department = document.getElementById('department').value;
+    const assetType = document.getElementById('asset_type').value;
+    const auditPeriodicity = document.getElementById('audit_periodicity').value;
+    
+    if (!assetId || !name || !department || assetType === '' || !auditPeriodicity) {
+        e.preventDefault();
+        alert('Please fill in all required fields.');
+        return;
+    }
+    
+    // Show loading state
+    const submitBtn = document.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding to Ledger...';
+    submitBtn.disabled = true;
+});
+
+// Update audit frequency based on asset type
+document.getElementById('asset_type').addEventListener('change', function() {
+    const assetType = parseInt(this.value);
+    const auditField = document.getElementById('audit_periodicity');
+    
+    // Set default audit frequencies based on asset type
+    const defaultFrequencies = {
+        0: 90,   // PERMANENT - quarterly
+        1: 7,    // CONSUMABLE - weekly
+        2: 30,   // EQUIPMENT - monthly
+        3: 90,   // SOFTWARE - quarterly
+        4: 180   // FURNITURE - semi-annually
+    };
+    
+    if (assetType in defaultFrequencies) {
+        auditField.value = defaultFrequencies[assetType];
+    }
+});
+</script>
+{% endblock %}
